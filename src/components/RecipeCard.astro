@@ -5,27 +5,19 @@ import Icon from './Icon.astro';
 import DifficultyBadge from './DifficultyBadge.astro';
 import ImagePlaceholder from './ImagePlaceholder.astro';
 import { pluralize } from '../utils/pluralize';
+import { formatMinutes } from '../utils/recipeHelpers';
 
 interface Props {
   recipe: CollectionEntry<'recipes'>;
 }
 
 const { recipe } = Astro.props;
-const { title, description, thumbnail, timeEstimate, prepTime, cookTime, portions, difficulty, categories, nutritionalInfo } = recipe.data;
-
-const formatCookTime = (minutes: number) => {
-  if (minutes >= 60) {
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    return mins > 0 ? `${hours}h ${mins}min` : `${hours}h`;
-  }
-  return `${minutes}min`;
-};
+const { title, description, thumbnail, timeEstimate, prepTime, cookTime, portions, portionUnit, difficulty, categories, nutritionalInfo } = recipe.data;
 
 const displayTime = prepTime && cookTime
-  ? `${prepTime}min + ${formatCookTime(cookTime)}`
+  ? `${prepTime}min + ${formatMinutes(cookTime)}`
   : timeEstimate
-    ? `${timeEstimate} min`
+    ? formatMinutes(timeEstimate)
     : '';
 ---
 
@@ -69,7 +61,7 @@ const displayTime = prepTime && cookTime
       </div>
       <div class="flex items-center gap-1">
         <Icon name="people" class="h-4 w-4" />
-        <span>{portions} {pluralize(portions, 'portion')}</span>
+        <span>{portions} {pluralize(portions, portionUnit)}</span>
       </div>
       {nutritionalInfo?.calories && (
         <div class="flex items-center gap-1">

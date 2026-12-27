@@ -1,4 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
+import { toGroups } from './recipeHelpers';
+import { pluralize } from './pluralize';
 
 export interface RecipeSchema {
   '@context': string;
@@ -37,7 +39,7 @@ export interface RecipeSchema {
 }
 
 export function generateRecipeSchema(recipe: CollectionEntry<'recipes'>, siteUrl: string): RecipeSchema {
-  const { title, description, thumbnail, prepTime, cookTime, timeEstimate, portions, categories, tags, ingredients, steps, nutritionalInfo } = recipe.data;
+  const { title, description, thumbnail, prepTime, cookTime, timeEstimate, portions, portionUnit, categories, tags, ingredients, steps, nutritionalInfo } = recipe.data;
 
   const totalMinutes = prepTime && cookTime ? prepTime + cookTime : timeEstimate;
   const imageUrl = thumbnail ? new URL(thumbnail.src, siteUrl).href : undefined;
@@ -71,7 +73,7 @@ export function generateRecipeSchema(recipe: CollectionEntry<'recipes'>, siteUrl
   }
 
   if (portions) {
-    schema.recipeYield = `${portions} porcji`;
+    schema.recipeYield = `${portions} ${pluralize(portions, portionUnit)}`;
   }
 
   if (categories && categories.length > 0) {
@@ -105,11 +107,11 @@ export function generateRecipeSchema(recipe: CollectionEntry<'recipes'>, siteUrl
   }
 
   if (ingredients && ingredients.length > 0) {
-    schema.recipeIngredient = ingredients.map(ing => `${ing.amount} ${ing.name}`);
+    schema.recipeIngredient = toGroups(ingredients).flatMap(g => g.items).map(ing => `${ing.total ?? ing.amount} ${ing.name}`);
   }
 
   if (steps && steps.length > 0) {
-    schema.recipeInstructions = steps.map(step => ({
+    schema.recipeInstructions = toGroups(steps).flatMap(g => g.items).map(step => ({
       '@type': 'HowToStep',
       text: step
     }));

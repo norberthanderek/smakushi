@@ -20,6 +20,11 @@ const PLURAL_FORMS: Record<string, PluralForm> = {
     few: 'porcje',
     many: 'porcji',
   },
+  piece: {
+    one: 'sztuka',
+    few: 'sztuki',
+    many: 'sztuk',
+  },
 };
 
 export function pluralize(count: number, key: keyof typeof PLURAL_FORMS): string {
