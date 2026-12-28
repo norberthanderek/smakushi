@@ -1,24 +1,33 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Navbar from '../components/Navbar.astro';
-import SearchModal from '../components/SearchModal.astro';
-import Footer from '../components/Footer.astro';
+import { Image } from 'astro:assets';
+import PageLayout from '../components/PageLayout.astro';
 import SEO from '../components/SEO.astro';
 import RecipeCard from '../components/RecipeCard.astro';
 import Icon from '../components/Icon.astro';
 import Alert from '../components/Alert.astro';
-import RecipeGrid from '../components/RecipeGrid.astro';
+import CardGrid from '../components/CardGrid.astro';
 import { getAllRecipes, extractCategories, slugifyCategory } from '../utils/recipeHelpers';
+import { pluralize } from '../utils/pluralize';
 
 const allRecipes = await getAllRecipes();
 const featuredRecipes = allRecipes.filter(recipe => recipe.data.featured);
 const allCategories = extractCategories(allRecipes);
 
+// Featured photos first, topped up with the rest so the collage stays full.
+const heroRecipes = [...featuredRecipes, ...allRecipes.filter(recipe => !recipe.data.featured)]
+  .filter(recipe => recipe.data.thumbnail)
+  .slice(0, 3);
+const heroSpans = [
+  ['col-span-2 row-span-2'],
+  ['row-span-2', 'row-span-2'],
+  ['row-span-2', '', ''],
+][heroRecipes.length - 1] ?? [];
+
 const description = 'Odkryj pyszne przepisy kulinarne tworzone przez bliskich. Przeglądaj według kategorii, szukaj ulubionych dań i dziel się swoją pasją do gotowania.';
 const keywords = ['przepisy', 'kuchnia', 'gotowanie', 'jedzenie', 'smakushi', ...allCategories];
 ---
 
-<BaseLayout title="Strona główna">
+<PageLayout title="Strona główna">
   <SEO
     slot="seo"
     title="Strona główna"
@@ -26,66 +35,98 @@ const keywords = ['przepisy', 'kuchnia', 'gotowanie', 'jedzenie', 'smakushi', ..
     keywords={keywords}
     type="website"
   />
-  <Navbar />
-  <SearchModal />
-  <main class="flex-1 container mx-auto px-4 py-8 max-w-7xl">
-  <div class="hero min-h-[500px] mb-16">
-      <div class="hero-content text-center">
-        <div class="max-w-2xl">
-          <h1 class="text-6xl font-bold mb-6 text-secondary">
-            Witaj w Smakushi
-          </h1>
-          <p class="text-xl mb-8">
-            Odkryj przepisy tworzone przez bliskich.
-          </p>
-          <div class="flex gap-4 justify-center flex-wrap">
-            <a href="/przepisy" class="btn btn-secondary btn-lg transition-transform hover:-translate-y-1">
-              Przeglądaj wszystkie
-              <Icon name="arrow-right" class="h-5 w-5" />
-            </a>
-            <button onclick="search_modal.showModal()" class="btn btn-secondary btn-lg transition-transform hover:-translate-y-1">
-              <Icon name="search" class="h-5 w-5" />
-              Szybkie wyszukiwanie
-            </button>
-          </div>
-        </div>
+
+  <section class="grid grid-cols-1 items-center gap-10 pt-4 sm:pt-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+    <div>
+      <p class="eyebrow">
+        {allRecipes.length} {pluralize(allRecipes.length, 'recipe')} w kolekcji
+      </p>
+      <h1 class="title-page mt-4">
+        Witaj w&nbsp;Smakushi
+      </h1>
+      <p class="lead mt-5">
+        Odkryj przepisy tworzone przez bliskich.
+      </p>
+      <button
+        type="button"
+        onclick="search_modal.showModal()"
+        data-hero-search-trigger
+        class="mt-8 flex h-14 w-full max-w-md items-center gap-3 rounded-field border border-base-content/10 bg-base-100 pl-5 pr-3 text-left text-base-content/70 transition-colors hover:border-base-content/20"
+      >
+        <Icon name="search" class="size-5 shrink-0 text-primary" />
+        <span class="flex-1 truncate">Szukaj przepisu…</span>
+        <kbd class="kbd kbd-sm hidden sm:inline-flex" data-search-kbd>⌘K</kbd>
+      </button>
+      <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a href="/przepisy" class="btn btn-primary">
+          Przeglądaj wszystkie
+          <Icon name="arrow-right" class="size-4" />
+        </a>
+        <a href="/kategorie" class="link-arrow">
+          Kategorie
+          <Icon name="arrow-right" class="size-4" />
+        </a>
       </div>
     </div>
 
-    <div class="divider text-xl font-bold">Kategorie</div>
-
-    <section class="mb-16">
-      <h2 class="text-4xl font-bold mb-8">Przeglądaj według kategorii</h2>
-      <div class="flex flex-wrap gap-3">
-        {allCategories.map((category) => (
-          <a href={`/kategorie/${slugifyCategory(category)}`} class="btn btn-soft btn-secondary capitalize">
-            {category}
+    {heroRecipes.length > 0 && (
+      <div class="grid h-72 grid-cols-2 grid-rows-2 gap-3 sm:h-96 lg:h-[26rem]">
+        {heroRecipes.map((recipe, index) => (
+          <a
+            href={`/przepisy/${recipe.id}`}
+            class={`relative overflow-hidden rounded-box shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.99] ${heroSpans[index]}`}
+          >
+            <Image
+              src={recipe.data.thumbnail!}
+              alt={recipe.data.title}
+              width={index === 0 ? 900 : 600}
+              height={index === 0 ? 1000 : 500}
+              class="size-full object-cover"
+              loading={index === 0 ? 'eager' : 'lazy'}
+            />
+            <span class="surface-glass absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-full px-2.5 py-1 text-xs font-semibold sm:bottom-3 sm:left-3 sm:max-w-[calc(100%-1.5rem)] sm:px-3">
+              {recipe.data.title}
+            </span>
           </a>
         ))}
       </div>
-    </section>
+    )}
+  </section>
 
-    <div class="divider text-xl font-bold">Wyróżnione</div>
-
-    <section>
-      <div class="flex justify-between items-center mb-8">
-        <h2 class="text-4xl font-bold">Wyróżnione przepisy</h2>
-        <a href="/przepisy" class="btn btn-ghost">
-          Zobacz wszystkie
-          <Icon name="arrow-right" class="h-5 w-5" />
+  <section class="mt-16">
+    <div class="mb-6 flex items-baseline justify-between gap-4">
+      <h2 class="title-section">Kategorie</h2>
+      <a href="/kategorie" class="link-arrow">
+        Wszystkie<span class="max-sm:hidden"> kategorie</span>
+        <Icon name="arrow-right" class="size-4" />
+      </a>
+    </div>
+    <div class="flex flex-wrap gap-2.5">
+      {allCategories.map((category) => (
+        <a href={`/kategorie/${slugifyCategory(category)}`} class="chip">
+          {category}
         </a>
-      </div>
+      ))}
+    </div>
+  </section>
 
-      {featuredRecipes.length === 0 ? (
-        <Alert message="Nie ma jeszcze wyróżnionych przepisów. Sprawdź wkrótce!" />
-      ) : (
-        <RecipeGrid>
-          {featuredRecipes.map((recipe) => (
-            <RecipeCard recipe={recipe} />
-          ))}
-        </RecipeGrid>
-      )}
-    </section>
-  </main>
-  <Footer />
-</BaseLayout>
+  <section class="mt-16">
+    <div class="mb-6 flex items-baseline justify-between gap-4">
+      <h2 class="title-section">Wyróżnione przepisy</h2>
+      <a href="/przepisy" class="link-arrow">
+        Wszystkie<span class="max-sm:hidden"> przepisy</span>
+        <Icon name="arrow-right" class="size-4" />
+      </a>
+    </div>
+
+    {featuredRecipes.length === 0 ? (
+      <Alert message="Nie ma jeszcze wyróżnionych przepisów. Sprawdź wkrótce!" />
+    ) : (
+      <CardGrid>
+        {featuredRecipes.map((recipe) => (
+          <RecipeCard recipe={recipe} />
+        ))}
+      </CardGrid>
+    )}
+  </section>
+</PageLayout>

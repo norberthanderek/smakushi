@@ -1,4 +1,6 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const ingredient = z.object({
   name: z.string(),
@@ -8,13 +10,13 @@ const ingredient = z.object({
 });
 
 // A flat list, or named groups for recipes made of several parts (e.g. dough and filling).
-const groupable = <T extends z.ZodTypeAny>(item: T) => z.union([
+const groupable = <T extends z.ZodType>(item: T) => z.union([
   z.array(item),
   z.array(z.object({ group: z.string(), items: z.array(item).min(1) })),
 ]);
 
 const recipesCollection = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/*.md', base: './src/content/recipes' }),
   schema: ({ image }) => z.object({
     title: z.string(),
     description: z.string(),
@@ -40,7 +42,7 @@ const recipesCollection = defineCollection({
   }).refine(
     (data) => data.timeEstimate || (data.prepTime && data.cookTime),
     {
-      message: "Either timeEstimate or both prepTime and cookTime must be provided",
+      error: "Either timeEstimate or both prepTime and cookTime must be provided",
     }
   ),
 });

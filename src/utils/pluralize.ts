@@ -11,7 +11,7 @@ const PLURAL_FORMS: Record<string, PluralForm> = {
     many: 'przepisów',
   },
   category: {
-    one: 'kategorię',
+    one: 'kategoria',
     few: 'kategorie',
     many: 'kategorii',
   },

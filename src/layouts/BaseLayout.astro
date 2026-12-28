@@ -1,5 +1,8 @@
 ---
+import { Font } from 'astro:assets';
 import '../styles/global.css';
+import { NAV_LINKS, isActive } from '../utils/nav';
+import Logo from '../components/Logo.astro';
 
 interface Props {
   title: string;
@@ -10,10 +13,13 @@ const { title, description = 'Odkryj i dziel się pysznymi przepisami kulinarnym
 ---
 
 <!DOCTYPE html>
-<html lang="pl" data-theme="pastel">
+<html lang="pl" data-theme="smakushi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-serif" preload={[{ style: 'normal' }]} />
+    <meta name="theme-color" content="#f9f4eb" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/print.css" media="print" />
     <slot name="seo">
@@ -21,25 +27,32 @@ const { title, description = 'Odkryj i dziel się pysznymi przepisami kulinarnym
       <meta name="description" content={description} />
     </slot>
   </head>
-  <body class="bg-base-100">
+  <body class="bg-base-200 text-base-content">
     <div class="drawer">
-      <input id="main-drawer" type="checkbox" class="drawer-toggle" />
+      <input id="main-drawer" type="checkbox" class="drawer-toggle" tabindex="-1" />
       <div class="drawer-content flex flex-col min-h-screen">
         <slot />
       </div>
-      <div class="drawer-side">
-        <label for="main-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
-        <ul class="menu bg-base-100/80 backdrop-blur-md min-h-full w-80 p-4 shadow-lg">
-          <li class="mb-4">
-            <a href="/" class="text-xl font-bold text-secondary gap-2">
-              Smakushi
-            </a>
-          </li>
-          <div class="divider"></div>
-          <li><a href="/">Główna</a></li>
-          <li><a href="/kategorie">Kategorie</a></li>
-          <li><a href="/przepisy">Wszystkie przepisy</a></li>
-        </ul>
+      <div class="drawer-side z-40">
+        <label
+          for="main-drawer"
+          aria-label="Zamknij menu"
+          class="drawer-overlay [.drawer-toggle:checked~.drawer-side>&]:bg-base-content/20 [.drawer-toggle:checked~.drawer-side>&]:backdrop-blur-[2px]"
+        ></label>
+        <nav class="flex min-h-full w-72 flex-col border-r border-base-content/10 bg-base-100/92 px-6 pb-6 pt-0 shadow-lift backdrop-blur-xl backdrop-saturate-150">
+          <a href="/" class="flex h-16 items-center rounded-md px-4"><Logo height={28} class="h-7 w-auto" /></a>
+          <div class="mt-2 flex flex-col gap-1">
+            {NAV_LINKS.map(({ href, label }) => (
+              <a
+                href={href}
+                aria-current={isActive(Astro.url.pathname, href) ? 'page' : undefined}
+                class="rounded-field px-4 py-2.5 font-medium text-base-content/70 transition-colors hover:bg-base-content/5 hover:text-base-content aria-[current=page]:bg-secondary/40 aria-[current=page]:text-base-content"
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+        </nav>
       </div>
     </div>
   </body>

@@ -12,14 +12,14 @@ export interface Props {
 const { items, class: className = '' } = Astro.props;
 ---
 
-<div class={`breadcrumbs text-sm mb-6 ${className}`}>
+<div class={`breadcrumbs mb-6 text-sm text-base-content/70 ${className}`}>
   <ul>
-    {items.map((item, index) => (
-      <li>
+    {items.map((item) => (
+      <li class="last:min-w-0">
         {item.href ? (
-          <a href={item.href}>{item.label}</a>
+          <a href={item.href} class="-mx-1 rounded-md px-1 underline-offset-4">{item.label}</a>
         ) : (
-          <span class="font-semibold">{item.label}</span>
+          <span class="block truncate font-medium text-base-content">{item.label}</span>
         )}
       </li>
     ))}

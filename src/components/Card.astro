@@ -6,8 +6,8 @@ export interface Props {
 const { class: className = '' } = Astro.props;
 ---
 
-<div class={`card bg-base-200 shadow-sm ${className}`}>
-  <div class="card-body">
+<div class={`card border border-base-content/10 bg-base-100 ${className}`}>
+  <div class="card-body gap-0 p-5 text-base sm:p-6">
     <slot />
   </div>
 </div>

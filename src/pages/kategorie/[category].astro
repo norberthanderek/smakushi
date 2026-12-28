@@ -1,13 +1,11 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Navbar from '../../components/Navbar.astro';
-import SearchModal from '../../components/SearchModal.astro';
-import Footer from '../../components/Footer.astro';
+import PageLayout from '../../components/PageLayout.astro';
 import SEO from '../../components/SEO.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import RecipeGrid from '../../components/RecipeGrid.astro';
-import { getAllRecipes, extractCategories, filterRecipesByCategory, slugifyCategory, getCategoryBySlug } from '../../utils/recipeHelpers';
+import PageHeader from '../../components/PageHeader.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import { getAllRecipes, extractCategories, filterRecipesByCategory, slugifyCategory } from '../../utils/recipeHelpers';
 import { pluralize } from '../../utils/pluralize';
 
 export async function getStaticPaths() {
@@ -23,7 +21,6 @@ export async function getStaticPaths() {
   }));
 }
 
-const { category } = Astro.params;
 const { recipes, categoryName } = Astro.props;
 const capitalizedCategory = categoryName ? categoryName.charAt(0).toUpperCase() + categoryName.slice(1) : '';
 
@@ -31,7 +28,7 @@ const description = `Przeglądaj ${recipes.length} ${pluralize(recipes.length, '
 const keywords = [categoryName, 'przepisy', 'kuchnia', 'gotowanie', ...recipes.slice(0, 5).map(r => r.data.title)];
 ---
 
-<BaseLayout title={`${capitalizedCategory} - Przepisy`}>
+<PageLayout title={`${capitalizedCategory} - Przepisy`}>
   <SEO
     slot="seo"
     title={`${capitalizedCategory} - Przepisy`}
@@ -39,29 +36,20 @@ const keywords = [categoryName, 'przepisy', 'kuchnia', 'gotowanie', ...recipes.s
     keywords={keywords}
     type="website"
   />
-  <Navbar />
-  <SearchModal />
-  <main class="flex-1 container mx-auto px-4 py-8 max-w-7xl">
   <Breadcrumbs items={[
     { label: 'Strona główna', href: '/' },
     { label: 'Kategorie', href: '/kategorie' },
     { label: capitalizedCategory }
   ]} />
 
-  <div class="mb-10">
-    <h1 class="text-5xl font-bold mb-2 capitalize text-secondary">{categoryName}</h1>
-    <p class="text-lg text-base-content/60">
-      {recipes.length} {pluralize(recipes.length, 'recipe')} w tej kategorii
-    </p>
-  </div>
+  <PageHeader
+    title={capitalizedCategory}
+    eyebrow={`${recipes.length} ${pluralize(recipes.length, 'recipe')}`}
+  />
 
-  <div class="divider"></div>
-
-  <RecipeGrid>
+  <CardGrid>
     {recipes.map((recipe) => (
       <RecipeCard recipe={recipe} />
     ))}
-  </RecipeGrid>
-  </main>
-  <Footer />
-</BaseLayout>
+  </CardGrid>
+</PageLayout>

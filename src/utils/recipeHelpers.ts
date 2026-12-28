@@ -19,15 +19,13 @@ export function formatMinutes(minutes: number): string {
   if (minutes >= 60) {
     const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;
-    return mins > 0 ? `${hours}h ${mins}min` : `${hours}h`;
+    return mins > 0 ? `${hours} h ${mins} min` : `${hours} h`;
   }
-  return `${minutes}min`;
+  return `${minutes} min`;
 }
 
 export async function getAllRecipes(): Promise<Recipe[]> {
-  return await getCollection('recipes', ({ id }) => {
-    return !id.startsWith('.');
-  });
+  return await getCollection('recipes');
 }
 
 export function slugifyCategory(category: string): string {
@@ -46,11 +44,6 @@ export function filterRecipesByCategory(recipes: Recipe[], categorySlug: string)
   return recipes.filter(recipe =>
     recipe.data.categories.some(cat => slugifyCategory(cat) === categorySlug)
   );
-}
-
-export function getCategoryBySlug(recipes: Recipe[], categorySlug: string): string | undefined {
-  const allCategories = extractCategories(recipes);
-  return allCategories.find(cat => slugifyCategory(cat) === categorySlug);
 }
 
 export function getCategoryCount(recipes: Recipe[]): Map<string, number> {

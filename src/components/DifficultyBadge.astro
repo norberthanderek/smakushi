@@ -1,5 +1,5 @@
 ---
-import { getDifficultyColor, getDifficultyLabel, type Difficulty } from '../utils/difficultyConfig';
+import { getDifficultyLevel, getDifficultyLabel, type Difficulty } from '../utils/difficultyConfig';
 
 export interface Props {
   difficulty: Difficulty;
@@ -7,10 +7,15 @@ export interface Props {
 }
 
 const { difficulty, class: className = '' } = Astro.props;
-const color = getDifficultyColor(difficulty);
+const level = getDifficultyLevel(difficulty);
 const label = getDifficultyLabel(difficulty);
 ---
 
-<div class={`badge ${color} ${className}`}>
-  {label}
-</div>
+<span class={`inline-flex items-center gap-1.5 ${className}`}>
+  <span class="flex gap-0.5" aria-hidden="true">
+    {[1, 2, 3].map((dot) => (
+      <span class:list={['size-1.5 rounded-full', dot <= level ? 'bg-primary' : 'bg-base-content/20']}></span>
+    ))}
+  </span>
+  <span class="first-letter:uppercase">{label}</span>
+</span>

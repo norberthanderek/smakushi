@@ -5,7 +5,7 @@ A modern, markdown-based recipe website built with Astro and DaisyUI.
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 24 (version pinned in `.nvmrc`, run `nvm use`)
 
 ### Installation
 
@@ -23,4 +23,11 @@ npm run dev
 
 ```bash
 npm run build
+```
+
+### Checks
+
+```bash
+npm run lint    # ESLint for .astro, .ts and .js
+npm run check   # astro check: types in .astro and .ts
 ```

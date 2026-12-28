@@ -1,22 +1,30 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Navbar from '../../components/Navbar.astro';
-import SearchModal from '../../components/SearchModal.astro';
-import Footer from '../../components/Footer.astro';
+import { Image } from 'astro:assets';
+import PageLayout from '../../components/PageLayout.astro';
 import SEO from '../../components/SEO.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import { getAllRecipes, getCategoryCount, slugifyCategory } from '../../utils/recipeHelpers';
+import PageHeader from '../../components/PageHeader.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
+import { getAllRecipes, getCategoryCount, filterRecipesByCategory, slugifyCategory } from '../../utils/recipeHelpers';
 import { pluralize } from '../../utils/pluralize';
 
 const allRecipes = await getAllRecipes();
 const categoryCounts = getCategoryCount(allRecipes);
-const categories = Array.from(categoryCounts.entries()).sort((a, b) => b[1] - a[1]);
+const categories = Array.from(categoryCounts.entries())
+  .sort((a, b) => b[1] - a[1])
+  .map(([category, count]) => ({
+    category,
+    count,
+    thumbnail: filterRecipesByCategory(allRecipes, slugifyCategory(category))
+      .find(recipe => recipe.data.thumbnail)?.data.thumbnail,
+  }));
 
 const description = `Przeglądaj ${categories.length} kategorii przepisów kulinarnych. Znajdź inspiracje na śniadania, obiady, kolacje, desery i wiele więcej.`;
-const keywords = ['kategorie', 'przepisy', 'kuchnia', ...categories.map(([cat]) => cat)];
+const keywords = ['kategorie', 'przepisy', 'kuchnia', ...categories.map(({ category }) => category)];
 ---
 
-<BaseLayout title="Kategorie przepisów">
+<PageLayout title="Kategorie przepisów">
   <SEO
     slot="seo"
     title="Kategorie przepisów"
@@ -24,35 +32,32 @@ const keywords = ['kategorie', 'przepisy', 'kuchnia', ...categories.map(([cat]) 
     keywords={keywords}
     type="website"
   />
-  <Navbar />
-  <SearchModal />
-  <main class="flex-1 container mx-auto px-4 py-8 max-w-7xl">
   <Breadcrumbs items={[
     { label: 'Strona główna', href: '/' },
     { label: 'Kategorie' }
   ]} />
 
-  <div class="mb-10">
-    <h1 class="text-5xl font-bold mb-4 text-secondary">Przeglądaj według kategorii</h1>
-    <p class="text-lg text-base-content/60">
-      Odkryj {categories.length} {pluralize(categories.length, 'category')} przepisów
-    </p>
-  </div>
+  <PageHeader
+    title="Przeglądaj według kategorii"
+    eyebrow={`${categories.length} ${pluralize(categories.length, 'category')}`}
+  />
 
-  <div class="divider"></div>
-
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-    {categories.map(([category, count]) => (
-      <a href={`/kategorie/${slugifyCategory(category)}`} class="card bg-base-200 shadow-sm transition-all duration-200 hover:shadow-xl hover:-translate-y-1 active:scale-[0.98] cursor-pointer">
-        <div class="card-body">
-          <h2 class="card-title capitalize text-2xl">{category}</h2>
-          <p class="text-base-content/70 mt-2">
-            {count} {pluralize(count, 'recipe')}
-          </p>
+  <CardGrid dense>
+    {categories.map(({ category, count, thumbnail }) => (
+      <a
+        href={`/kategorie/${slugifyCategory(category)}`}
+        class="flex items-center gap-5 overflow-hidden rounded-box border border-base-content/10 bg-base-100 pr-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.99]"
+      >
+        {thumbnail ? (
+          <Image src={thumbnail} alt="" width={192} height={192} class="size-24 shrink-0 object-cover" />
+        ) : (
+          <ImagePlaceholder class="size-24 shrink-0" />
+        )}
+        <div class="min-w-0 flex-1">
+          <h2 class="title-card truncate first-letter:uppercase">{category}</h2>
+          <p class="text-sm text-base-content/70">{count} {pluralize(count, 'recipe')}</p>
         </div>
       </a>
     ))}
-  </div>
-  </main>
-  <Footer />
-</BaseLayout>
+  </CardGrid>
+</PageLayout>

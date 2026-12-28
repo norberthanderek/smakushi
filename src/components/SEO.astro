@@ -10,7 +10,7 @@ export interface Props {
   author?: string;
   publishedTime?: Date;
   modifiedTime?: Date;
-  schema?: any;
+  schema?: object | object[];
 }
 
 const {
@@ -28,7 +28,9 @@ const {
 } = Astro.props;
 
 const siteUrl = Astro.site || 'https://smakushi.pl';
-const canonicalURL = canonical || new URL(Astro.url.pathname, siteUrl).href;
+// With build.format 'file', Astro 7 reports the home page as /index.html.
+const pathname = Astro.url.pathname.replace(/\/index\.html$/, '/');
+const canonicalURL = canonical || new URL(pathname, siteUrl).href;
 const imageURL = image.startsWith('http') ? image : new URL(image, siteUrl).href;
 const fullTitle = `${title} | Smakushi`;
 ---

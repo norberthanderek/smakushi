@@ -1,0 +1,14 @@
+---
+import wordmark from '../assets/logo/wordmark.svg?url';
+
+interface Props {
+  height: number;
+  class?: string;
+}
+
+// The wordmark's viewBox is 4038 x 776.
+const RATIO = 4038 / 776;
+const { height, class: className } = Astro.props;
+---
+
+<img src={wordmark} alt="Smakushi" width={Math.round(height * RATIO)} height={height} class={className} />
