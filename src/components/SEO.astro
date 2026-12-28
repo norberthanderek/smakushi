@@ -1,4 +1,6 @@
 ---
+import { pagePath } from '../utils/nav';
+
 export interface Props {
   title: string;
   description: string;
@@ -28,9 +30,7 @@ const {
 } = Astro.props;
 
 const siteUrl = Astro.site || 'https://smakushi.pl';
-// With build.format 'file', Astro 7 reports the home page as /index.html.
-const pathname = Astro.url.pathname.replace(/\/index\.html$/, '/');
-const canonicalURL = canonical || new URL(pathname, siteUrl).href;
+const canonicalURL = canonical || new URL(pagePath(Astro.url.pathname), siteUrl).href;
 const imageURL = image.startsWith('http') ? image : new URL(image, siteUrl).href;
 const fullTitle = `${title} | Smakushi`;
 ---

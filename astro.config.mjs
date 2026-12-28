@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
+import sitemap from '@astrojs/sitemap';
 
 /**
  * @typedef {'normal' | 'italic' | 'oblique'} FontStyle
@@ -52,6 +53,7 @@ export default defineConfig({
   build: {
     format: 'file'
   },
+  integrations: [sitemap()],
   // Weight-only fontsource files, half the size of what the
   // fontsource provider would download. `block` keeps text hidden
   // until the real font arrives (at most 3 s) instead of flashing.
